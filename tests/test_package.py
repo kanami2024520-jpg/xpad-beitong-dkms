@@ -15,15 +15,20 @@ TARGETS = {'7.3.6-3-cachyos': ('7.3.4', 'CLANG', '1'),
            '7.3.4-1-cachyos': ('7.3.4', 'CLANG', '1'),
            '7.3.4-arch1-2': ('7.3.4', 'GCC', ''),
            '7.3.4-zen2-2-zen': ('7.3.4', 'GCC', ''),
-           '6.18.60-2-cachyos-lts': ('6.18.60', 'GCC', '')}
+           '6.18.60-2-cachyos-lts': ('6.18.60', 'GCC', ''),
+           '7.3.7-2-cachyos': ('7.3.4', 'CLANG', '1'),
+           '6.18.66-2-cachyos-lts': ('6.18.66', 'GCC', '')}
 INPUTS = ('PKGBUILD', 'xpad-linux-7.3.3.c', 'xpad-linux-6.18.60.c',
+          'xpad-linux-6.18.66.c',
           'beitong-linux-7.3.3.patch', 'beitong-linux-6.18.60.patch',
+          'beitong-linux-6.18.66.patch',
           'xpad-linux-7.3.4.c', 'beitong-linux-7.3.4.patch',
           'Makefile', 'Kbuild', 'dkms.conf', 'SOURCES.md')
 
 
 def run(args, cwd):
     env = os.environ.copy()
+    env.setdefault('LC_ALL', 'C')
     for key in ('LLVM', 'XPAD_LLVM', 'CC', 'LD', 'MAKEFLAGS', 'MFLAGS', 'MAKELEVEL'):
         env.pop(key, None)
     return subprocess.run(args, cwd=cwd, env=env, text=True,
@@ -54,6 +59,7 @@ class PackageTests(unittest.TestCase):
             self.assertIn(f'selected LLVM={llvm} CC=', p.stdout)
             self.assertEqual((module / 'xpad.c').read_text(), version+'\n')
         target = '6.18.60-2-cachyos-lts'
+        (headers / 'include/config/kernel.release').write_text(target+'\n')
         for args, expected in [(['LLVM=1', 'CC=custom-clang'], 'LLVM=1 CC=custom-clang'),
                                (['LLVM=1', 'XPAD_LLVM='], 'LLVM= CC=')]:
             p = run(['make', f'KDIR={headers}', f'KVER={target}', *args], module)
