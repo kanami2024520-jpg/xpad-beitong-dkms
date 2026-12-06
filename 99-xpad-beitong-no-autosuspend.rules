@@ -1,0 +1,7 @@
+# Disable USB autosuspend for the Beitong KP40D dongle (20bc/20dd:515c)
+# and the Genesys Logic hub it is attached to. The dongle firmware does not
+# resume cleanly from USB autosuspend and re-enumerates every ~2s, which
+# causes periodic input hotplug stalls while gaming.
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="20bc", ATTR{idProduct}=="515c", ATTR{power/control}="on"
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="20dd", ATTR{idProduct}=="515c", ATTR{power/control}="on"
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="05e3", ATTR{idProduct}=="0610", ATTR{power/control}="on"
